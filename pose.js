@@ -66,6 +66,56 @@ let timerStart=null,timerInterval=null,holdTotalMs=0,holdGoodMs=0,lastFrameTs=nu
 let cameraFacing="user", voiceEnabled=false, lastVoice=0, lastSpoken="";
 function flipCamera(){if(!running)return;if(!confirm("切換鏡頭將重新開始本次辨識，是否繼續？"))return;cameraFacing=cameraFacing==="user"?"environment":"user";openExercise(currentExId);}
 function toggleVoice(){voiceEnabled=!voiceEnabled;document.getElementById("voiceBtn").textContent="語音："+(voiceEnabled?"開":"關");if(!voiceEnabled)window.speechSynthesis?.cancel();else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance("語音提示已開啟");u.lang="zh-TW";speechSynthesis.speak(u);}}
+let countSoundEnabled = true;
+let countAudio, countCueTimer;
+
+function prepareCountSound() {
+  if (!countSoundEnabled) return;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    countAudio ??= new Audio();
+    if (countAudio.state !== 'running') countAudio.resume().catch(() => {});
+  } catch {
+    // Visual counting also works when the browser blocks audio.
+  }
+}
+
+function toggleCountSound() {
+  countSoundEnabled = !countSoundEnabled;
+  const button = document.getElementById('countSoundBtn');
+  button.textContent = '計數音：' + (countSoundEnabled ? '開' : '關');
+  button.setAttribute('aria-pressed', String(countSoundEnabled));
+  if (countSoundEnabled) prepareCountSound();
+}
+
+function playCountSound() {
+  if (!countSoundEnabled || countAudio?.state !== 'running') return;
+  const now = countAudio.currentTime;
+  const tone = countAudio.createOscillator();
+  const volume = countAudio.createGain();
+  tone.frequency.value = 880;
+  volume.gain.setValueAtTime(0.001, now);
+  volume.gain.exponentialRampToValueAtTime(0.2, now + 0.012);
+  volume.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+  tone.connect(volume).connect(countAudio.destination);
+  tone.start(now);
+  tone.stop(now + 0.15);
+}
+
+function showCountedRep(count) {
+  document.getElementById('repCount').textContent = count;
+  const box = document.getElementById('repBox');
+  box.classList.add('counted');
+  clearTimeout(countCueTimer);
+  countCueTimer = setTimeout(() => box.classList.remove('counted'), 650);
+  playCountSound();
+}
+
+function countManually() {
+  if (running && ex?.mode === 'manual') showCountedRep(++reps);
+}
+
 let modelPromise=null, cameraGeneration=0, modelStage='模型尚未載入';
 function aiStatus(t){modelStage=t;document.getElementById('loadingText').textContent=t;}
 function timeout(p,ms,msg){let t;return Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(new Error(msg)),ms);})]).finally(()=>clearTimeout(t));}
@@ -88,13 +138,15 @@ function ensureAI(){
 }
 async function openExercise(id){
  if(!EXERCISES[id])return;
+ if(EXERCISES[id].mode !== 'hold') prepareCountSound();
+ document.getElementById('countSoundBtn').hidden = EXERCISES[id].mode === 'hold';
  document.getElementById('manualCount').style.display=EXERCISES[id].mode==='manual'?'':'none';
  stopEverything();const token=cameraGeneration;
  currentExId=id;ex=EXERCISES[id];resetSession();poseArmed=false;
  closeOverlay('ovSum');
  document.getElementById('exTitleChip').textContent=ex.name+' '+ex.en;
  document.getElementById('setupHint').textContent=ex.setup;
- document.getElementById('repLabel').textContent=ex.mode==='hold'?'秒':'次';
+ document.getElementById('repLabel').textContent=ex.mode==='hold'?'符合參考條件的秒數':'已計入次數';
  openOverlay('camScreen');document.getElementById('loadingVeil').style.display='flex';document.getElementById('permVeil').style.display='none';
  video=document.getElementById('video');canvas=document.getElementById('overlay');ctx=canvas.getContext('2d');
  try{
@@ -125,6 +177,8 @@ function resetSession(){
   reps=0;goodReps=0;faultCounts={};phase='rest';extremeAngle=null;repFaultFlags={};
   holdTotalMs=0;holdGoodMs=0;lastFrameTs=null;
   if(ex){if(ex.depthFault)faultCounts[ex.depthFault.id]=0;ex.checks.forEach(c=>faultCounts[c.id]=0);}
+  clearTimeout(countCueTimer);
+  document.getElementById('repBox').classList.remove('counted');
   document.getElementById('repCount').textContent='0';
   document.getElementById('timerVal').textContent='00:00';
   setBanner('請站到鏡頭前,確保全身入鏡','neutral');
@@ -226,7 +280,7 @@ function handleRep(a,act){
       ex.checks.forEach(c=>{if(repFaultFlags[c.id]){faultCounts[c.id]++;iss.push(c.name);}});
       if(iss.length===0){goodReps++;setBanner('✅ 第 '+reps+' 下 ・ 符合參考條件!','good');}
       else setBanner('第 '+reps+' 下 ・ '+iss.join('、'),'bad');
-      document.getElementById('repCount').textContent=reps;
+      showCountedRep(reps);
     }else{const w=act.find(c=>c.level==='bad')||act[0];setBanner(w?w.msg:ex.cue,w?w.level:'neutral');}
   }else setBanner('準備好後開始動作','neutral');
 }

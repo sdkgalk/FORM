@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101010">
-<title>型動 AI V8</title>
+<title>型動 AI V8.1</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./app.css">
@@ -12,7 +12,7 @@
 <body>
 <main class="device">
   <section class="page active" id="pg-home">
-    <header class="v7brand">FORM <b>AI</b> <small>V8.0</small></header>
+    <header class="v7brand">FORM <b>AI</b> <small>V8.1</small></header>
     <h1>我的訓練</h1>
     <p class="pg-sub" id="homeMode">本機模式</p>
     <div id="home7"></div>
@@ -81,14 +81,14 @@
     </div>
     <div class="hud-top">
       <button class="back-btn glass" aria-label="取消並返回" onclick="endWorkout(true)">←</button>
-      <div class="rep-box glass"><div class="rep-num" id="repCount">0</div><div class="rep-label" id="repLabel">次</div></div>
+      <div class="rep-box" id="repBox" aria-live="polite" aria-atomic="true"><div class="rep-num" id="repCount">0</div><div class="rep-label" id="repLabel">已計入次數</div></div>
       <div class="timer-box glass"><div class="timer-val" id="timerVal">00:00</div><div class="timer-label">時間</div></div>
     </div>
     <div class="chip-abs glass" id="exTitleChip" style="top:96px;left:14px;font-weight:600;"></div>
     <div class="chip-abs glass" id="setupHint" style="top:96px;right:14px;color:var(--accent);max-width:130px;text-align:right;line-height:1.35;font-size:10.5px;"></div>
     <div class="chip-abs glass" id="angleReadout" style="top:128px;left:14px;color:var(--dim);">角度: <b>--</b>°</div>
     <div class="status-banner" id="statusBanner">請站到鏡頭前,確保全身入鏡</div>
-    <div class="hud-bottom"><button class="end-btn" id="manualCount" style="display:none" onclick="countManually()">＋1 次</button><button class="end-btn" onclick="flipCamera()">切換鏡頭</button><button class="end-btn" id="voiceBtn" onclick="toggleVoice()">語音：關</button><button class="end-btn" onclick="endWorkout(false)">結束訓練</button></div>
+    <div class="hud-bottom"><button class="end-btn" id="manualCount" style="display:none" onclick="countManually()">＋1 次</button><button class="end-btn" onclick="flipCamera()">切換鏡頭</button><button class="end-btn" id="countSoundBtn" aria-pressed="true" onclick="toggleCountSound()">計數音：開</button><button class="end-btn" id="voiceBtn" onclick="toggleVoice()">語音：關</button><button class="end-btn" onclick="endWorkout(false)">結束訓練</button></div>
   </div>
 </div>
 

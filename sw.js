@@ -1,4 +1,4 @@
-const CACHE = 'form-ai-v8-1';
+const CACHE = 'form-ai-v8-2';
 const APP = './index.html';
 const STATIC = [APP, './app.css', './pose.js', './catalog.js', './art.js', './home.js',
   './training.js', './app.js', './cloud.js', './firebase-config.js',

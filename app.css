@@ -141,3 +141,32 @@ dialog form { display: flex; justify-content: flex-end; gap: 8px; }
 #home7 > .pg-sub { margin-top: 12px; }
 #workout6 > .btn-main { margin: 6px 6px 6px 0; }
 .v6row input { min-height: 38px; }
+
+/* Keep the count against an opaque background in bright camera scenes. */
+#camScreen .hud-top { top: max(20px, env(safe-area-inset-top)); }
+#camScreen .rep-box {
+  min-width: 126px;
+  padding: 5px 14px 8px;
+  background: #101010;
+  color: #fff8e8;
+  border: 3px solid #e2b75e;
+  box-shadow: 0 4px 16px #0009;
+}
+#camScreen .rep-box.counted { background: #ffd579; color: #17120a; }
+#camScreen .rep-num {
+  font: 900 clamp(56px, 16vw, 86px)/.92 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+#camScreen .rep-label { color: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0; }
+#camScreen .chip-abs { top: 145px !important; }
+#camScreen #angleReadout { top: 179px !important; }
+#camScreen .status-banner {
+  bottom: max(145px, calc(120px + env(safe-area-inset-bottom)));
+  font-size: clamp(16px, 5vw, 23px);
+  background: #151515;
+  color: #fff8e8;
+}
+#camScreen .status-banner.good { border: 2px solid #9ad891; }
+#camScreen .status-banner.warn, #camScreen .status-banner.bad { border: 2px solid #e2b75e; }
+#camScreen .hud-bottom { padding-inline: 8px; }
+#camScreen .hud-bottom button { padding-inline: 9px; }
